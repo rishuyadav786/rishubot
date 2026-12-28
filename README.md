@@ -30,6 +30,10 @@ Anthropic API key to `.env`, `npm run dev`). `environment.development.ts` alread
 (`useMockApi: false`, `apiBaseUrl: http://localhost:8000/api`); if that server isn't running the
 app will show a friendly in-chat error rather than crashing.
 
+The Amplify deployment serves only the static frontend, so production currently uses the built-in
+mock engine until the backend is deployed separately and `src/environments/environment.ts` is
+configured with its reachable URL. Never put an LLM API key in the frontend.
+
 To go back to the zero-backend mock engine (every chat/upload/voice interaction simulated, no
 server needed), flip `useMockApi` back to `true` in `src/environments/environment.development.ts`.
 
