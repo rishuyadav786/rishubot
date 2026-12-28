@@ -90,6 +90,25 @@ zero-backend mock mode, flip `useMockApi` back to `true`.
 If you run the backend on a different port, update `PORT` in `server/.env`
 *and* `apiBaseUrl` in `environment.development.ts` to match.
 
+## Deploying the API on AWS ECS Express Mode
+
+The Amplify app serves the Angular frontend only. To make production chat use
+Claude, deploy this server as a separate ECS Express Mode service:
+
+1. Build and push the image from the `server/` directory to Amazon ECR.
+2. Create an ECS Express Mode service from that image, listening on port `8080`.
+   Configure its health check to use `GET /api/health`.
+3. Set `ANTHROPIC_API_KEY` as a secret from AWS Secrets Manager. Set `PORT=8080`
+   and `CORS_ORIGIN=https://rishubot.amplify.app` as service environment variables.
+4. After the service is healthy, copy its HTTPS URL. Set `useMockApi: false` and
+   `apiBaseUrl: '<service-https-url>/api'` in the frontend's
+   `src/environments/environment.ts`, then rebuild and redeploy the Amplify app.
+
+Do not put the API key in Angular or Amplify frontend build variables. This
+server currently has no user authentication, and its JSON-file conversation
+store and uploaded files use container-local storage; add authentication and
+persistent storage before relying on it for a public production service.
+
 ## Choosing/tuning the model
 
 By default every "model" in the UI's model-select dropdown maps to
