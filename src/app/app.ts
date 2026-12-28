@@ -1,12 +1,16 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ToastHostComponent } from './components/shared/toast/toast-host.component';
+import { SettingsStore } from './core/stores/settings.store';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ToastHostComponent],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('rishubot');
+  // Injecting SettingsStore here boots it as soon as the app starts so the
+  // theme/accent effects it owns apply before first paint.
+  private readonly settings = inject(SettingsStore);
 }

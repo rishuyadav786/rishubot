@@ -1,0 +1,115 @@
+<div class="animate-in group" [class.flex]="isUser()" [class.justify-end]="isUser()">
+  @if (!isUser()) {
+    <div class="flex gap-3 max-w-full">
+      <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center mt-0.5" style="background: var(--accent-gradient)">
+        <app-icon [icon]="Icons.bot" [size]="15" class="text-white" />
+      </div>
+      <div class="flex-1 min-w-0">
+        @if ((message().blocks?.length ?? 0) === 0 && message().status === 'streaming') {
+          <app-typing-indicator />
+        } @else {
+          <app-response-renderer [blocks]="message().blocks ?? []" />
+        }
+
+        @if (message().status === 'stopped') {
+          <p class="text-xs text-[var(--text-faint)] italic mt-1">Generation stopped.</p>
+        }
+
+        @if (message().status === 'complete' || message().status === 'stopped') {
+          <div class="flex items-center gap-0.5 mt-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+            <button type="button" class="icon-btn focus-ring p-1.5" (click)="copy()" aria-label="Copy">
+              <app-icon [icon]="copied() ? Icons.check : Icons.copy" [size]="14" />
+            </button>
+            <button type="button" class="icon-btn focus-ring p-1.5" (click)="regenerate()" aria-label="Regenerate">
+              <app-icon [icon]="Icons.rotateCcw" [size]="14" />
+            </button>
+            <button type="button" class="icon-btn focus-ring p-1.5" (click)="continue()" aria-label="Continue response">
+              <app-icon [icon]="Icons.arrowRight" [size]="14" />
+            </button>
+            @if (voice.synthesisSupported) {
+              <button type="button" class="icon-btn focus-ring p-1.5" (click)="toggleSpeak()" aria-label="Read aloud">
+                <app-icon [icon]="isSpeaking() && !voice.isPaused() ? Icons.pause : Icons.volume2" [size]="14" />
+              </button>
+            }
+            <button
+              type="button"
+              class="icon-btn focus-ring p-1.5"
+              [class.is-active]="message().liked === 'up'"
+              (click)="like('up')"
+              aria-label="Good response"
+            >
+              <app-icon [icon]="Icons.thumbsUp" [size]="14" />
+            </button>
+            <button
+              type="button"
+              class="icon-btn focus-ring p-1.5"
+              [class.is-active]="message().liked === 'down'"
+              (click)="like('down')"
+              aria-label="Bad response"
+            >
+              <app-icon [icon]="Icons.thumbsDown" [size]="14" />
+            </button>
+            <button type="button" class="icon-btn focus-ring p-1.5" (click)="share()" aria-label="Share">
+              <app-icon [icon]="Icons.share2" [size]="14" />
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="max-w-[75%] flex flex-col items-end gap-1.5">
+      @if (message().attachments.length > 0) {
+        <div class="flex flex-wrap gap-1.5 justify-end">
+          @for (attachment of message().attachments; track attachment.id) {
+            @if (attachment.kind === 'image' && attachment.previewUrl) {
+              <img [src]="attachment.previewUrl" [alt]="attachment.name" class="w-20 h-20 object-cover rounded-[var(--radius-sm)] border border-[var(--border)]" />
+            } @else {
+              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-xs">
+                <app-icon [icon]="Icons.fileText" [size]="13" />
+                {{ attachment.name }}
+              </div>
+            }
+          }
+        </div>
+      }
+
+      @if (editing()) {
+        <div class="w-full flex flex-col gap-2">
+          <textarea
+            class="focus-ring w-full rounded-[var(--radius-md)] border border-[var(--accent)] bg-[var(--surface)] px-3.5 py-2.5 text-[15px] resize-none"
+            rows="3"
+            [ngModel]="editValue()"
+            (ngModelChange)="editValue.set($event)"
+          ></textarea>
+          <div class="flex gap-2 justify-end">
+            <button type="button" class="focus-ring px-3 py-1.5 rounded-[var(--radius-sm)] text-sm hover:bg-[var(--surface-hover)]" (click)="cancelEdit()">Cancel</button>
+            <button type="button" class="btn-accent focus-ring px-3 py-1.5 rounded-[var(--radius-sm)] text-sm font-medium" (click)="submitEdit()">Save & submit</button>
+          </div>
+        </div>
+      } @else {
+        <div
+          class="rounded-[var(--radius-lg)] px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words"
+          [style.background]="settingsStore.bubbleStyle() === 'filled' ? 'var(--accent-gradient)' : 'transparent'"
+          [style.color]="settingsStore.bubbleStyle() === 'filled' ? 'var(--accent-fg)' : 'var(--text)'"
+          [style.border]="settingsStore.bubbleStyle() === 'minimal' ? '1px solid var(--border)' : 'none'"
+        >
+          {{ message().content }}
+        </div>
+        <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+          <button type="button" class="icon-btn focus-ring p-1.5" (click)="copy()" aria-label="Copy">
+            <app-icon [icon]="copied() ? Icons.check : Icons.copy" [size]="13" />
+          </button>
+          <button type="button" class="icon-btn focus-ring p-1.5" (click)="startEdit()" aria-label="Edit">
+            <app-icon [icon]="Icons.pencil" [size]="13" />
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (settingsStore.showTimestamps()) {
+    <p class="text-[11px] text-[var(--text-faint)] mt-1" [class.text-right]="isUser()">
+      {{ message().createdAt | date: 'shortTime' }}
+    </p>
+  }
+</div>

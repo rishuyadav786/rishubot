@@ -1,0 +1,64 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable, of } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ApiClientService } from './client.service';
+import { MockAgentService, StreamHandle, StreamHandlers } from '../mock/mock-agent.service';
+import { AiModel, PLACEHOLDER_MODELS } from '../models/agent.model';
+import { ResponseBlock } from '../models/message.model';
+
+export interface SendMessageRequest {
+  conversationId: string;
+  prompt: string;
+  modelId: string;
+  attachmentIds?: string[];
+}
+
+/**
+ * Single seam between the UI and "an AI". In mock mode every call resolves
+ * against `MockAgentService`. Flip `environment.useMockApi` to `false` and
+ * point `apiBaseUrl` at a real backend — nothing in `ChatStore` or the
+ * components needs to change, they only depend on this class's public API.
+ */
+@Injectable({ providedIn: 'root' })
+export class AgentService {
+  private readonly client = inject(ApiClientService);
+  private readonly mock = inject(MockAgentService);
+
+  streamMessage(request: SendMessageRequest, handlers: StreamHandlers): StreamHandle {
+    if (environment.useMockApi) {
+      return this.mock.streamResponse(request.prompt, handlers);
+    }
+
+    const controller = new AbortController();
+    let buffer = '';
+
+    this.client
+      .streamPost(
+        '/chat/stream',
+        request,
+        (rawChunk) => {
+          // Expected framing: newline-delimited JSON objects shaped like
+          // `{ "blocks": ResponseBlock[] }` per chunk. Adjust to match your
+          // backend's actual streaming protocol (SSE, NDJSON, etc.).
+          buffer += rawChunk;
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const parsed = JSON.parse(line) as { blocks: ResponseBlock[] };
+            handlers.onBlocks(parsed.blocks);
+          }
+        },
+        controller.signal,
+      )
+      .then(() => handlers.onDone())
+      .catch(() => handlers.onDone());
+
+    return { stop: () => controller.abort() };
+  }
+
+  getAvailableModels(): Observable<AiModel[]> {
+    if (environment.useMockApi) return of(PLACEHOLDER_MODELS);
+    return this.client.get<AiModel[]>('/models');
+  }
+}

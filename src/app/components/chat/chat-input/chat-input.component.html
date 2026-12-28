@@ -1,0 +1,103 @@
+<div class="max-w-3xl mx-auto w-full px-4 md:px-6 pb-4 md:pb-6">
+  @if (pendingAttachments().length > 0) {
+    <div class="mb-2">
+      <app-file-preview [items]="pendingAttachments()" (remove)="removeAttachment($event)" />
+    </div>
+  }
+
+  <div class="surface rounded-[var(--radius-lg)] shadow-lg flex flex-col">
+    <textarea
+      #textarea
+      rows="1"
+      placeholder="Message Rishubot…"
+      class="focus-ring w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] placeholder:text-[var(--text-faint)] max-h-60"
+      [ngModel]="text()"
+      (ngModelChange)="text.set($event)"
+      (input)="autoGrow(textarea)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+
+    <div class="flex items-center gap-0.5 px-2.5 pb-2.5 pt-1">
+      <app-attachment-menu (filesSelected)="onFilesSelected($event)" (cameraRequested)="showCamera.set(true)" />
+
+      <app-popover>
+        <button trigger type="button" class="icon-btn focus-ring p-2" aria-label="Tools">
+          <app-icon [icon]="Icons.sliders" [size]="18" />
+        </button>
+        <div panel class="min-w-[220px] text-sm">
+          @for (preset of toolPresets; track preset.label) {
+            <button type="button" class="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--surface-hover)] text-left" (click)="insertPreset(preset.insert)">
+              <app-icon [icon]="Icons[preset.icon]" [size]="15" />
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+      </app-popover>
+
+      <app-voice-recorder (interim)="onInterimVoice($event)" (finalTranscript)="onFinalVoice($event)" />
+
+      <button type="button" class="icon-btn focus-ring p-2" (click)="showVoiceMode.set(true)" aria-label="Voice conversation mode">
+        <app-icon [icon]="Icons.audioLines" [size]="18" />
+      </button>
+
+      <app-popover class="ml-1">
+        <button trigger type="button" class="icon-btn focus-ring flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium">
+          <app-icon [icon]="Icons.cpu" [size]="13" />
+          {{ selectedModel().name }}
+          <app-icon [icon]="Icons.chevronDown" [size]="12" />
+        </button>
+        <div panel class="min-w-[260px] text-sm">
+          @for (model of models; track model.id) {
+            <button
+              type="button"
+              class="w-full flex items-start gap-2.5 px-3 py-2.5 hover:bg-[var(--surface-hover)] text-left"
+              [class.text-[var(--accent)]]="model.id === selectedModel().id"
+              (click)="chatStore.selectedModelId.set(model.id)"
+            >
+              <app-icon [icon]="Icons.zap" [size]="14" class="mt-0.5 shrink-0" />
+              <span>
+                <span class="block font-medium">{{ model.name }}</span>
+                <span class="block text-xs text-[var(--text-faint)]">{{ model.description }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </app-popover>
+
+      <div class="flex-1"></div>
+
+      @if (chatStore.isStreaming()) {
+        <button
+          type="button"
+          class="focus-ring flex items-center justify-center w-9 h-9 rounded-full bg-[var(--surface-active)] hover:brightness-110"
+          (click)="stop()"
+          aria-label="Stop generating"
+        >
+          <app-icon [icon]="Icons.square" [size]="14" />
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn-accent focus-ring flex items-center justify-center w-9 h-9 rounded-full disabled:opacity-40 disabled:pointer-events-none"
+          [disabled]="!canSend()"
+          (click)="send()"
+          aria-label="Send message"
+        >
+          <app-icon [icon]="Icons.send" [size]="16" />
+        </button>
+      }
+    </div>
+  </div>
+
+  <p class="text-center text-[11px] text-[var(--text-faint)] mt-2">
+    {{ disclaimer }}
+  </p>
+</div>
+
+@if (showCamera()) {
+  <app-camera-capture (captured)="onCameraCaptured($event)" (closed)="showCamera.set(false)" />
+}
+
+@if (showVoiceMode()) {
+  <app-voice-conversation-modal (closed)="showVoiceMode.set(false)" />
+}

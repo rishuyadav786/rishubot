@@ -1,0 +1,202 @@
+<div class="h-full overflow-y-auto">
+  <div class="max-w-2xl mx-auto px-6 py-8 flex flex-col gap-6">
+    <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
+
+    <!-- Appearance -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-5">
+      <h2 class="font-semibold flex items-center gap-2"><app-icon [icon]="Icons.palette" [size]="16" /> Appearance</h2>
+
+      <div>
+        <p class="text-sm font-medium mb-2">Theme</p>
+        <div class="flex gap-2">
+          @for (mode of themeModes; track mode) {
+            <button
+              type="button"
+              class="focus-ring flex-1 capitalize px-3 py-2 rounded-[var(--radius-md)] text-sm border"
+              [style.borderColor]="settings.themeMode() === mode ? 'var(--accent)' : 'var(--border)'"
+              [style.color]="settings.themeMode() === mode ? 'var(--accent)' : 'var(--text)'"
+              (click)="settings.setThemeMode(mode)"
+            >
+              {{ mode }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium mb-2">Accent color</p>
+        <div class="flex items-center gap-2.5">
+          @for (preset of accentPresets; track preset.id) {
+            <button
+              type="button"
+              class="focus-ring w-8 h-8 rounded-full border-2"
+              [style.background]="preset.hex"
+              [style.borderColor]="settings.accent() === preset.id ? preset.hex : 'transparent'"
+              [style.outline]="settings.accent() === preset.id ? '2px solid ' + preset.hex : 'none'"
+              [style.outlineOffset]="'2px'"
+              [attr.aria-label]="preset.label"
+              (click)="setAccentPreset(preset.id)"
+            ></button>
+          }
+          <label class="relative w-8 h-8 rounded-full border border-dashed border-[var(--border)] flex items-center justify-center cursor-pointer overflow-hidden">
+            <input type="color" class="absolute inset-0 opacity-0 cursor-pointer" [value]="settings.customAccentHex()" (input)="onCustomColor($event)" />
+            <app-icon [icon]="Icons.palette" [size]="13" class="text-[var(--text-faint)]" />
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium mb-2">Font size</p>
+        <div class="flex gap-2">
+          @for (size of fontSizes; track size) {
+            <button
+              type="button"
+              class="focus-ring flex-1 uppercase px-3 py-2 rounded-[var(--radius-md)] text-xs font-semibold border"
+              [style.borderColor]="settings.fontSize() === size ? 'var(--accent)' : 'var(--border)'"
+              [style.color]="settings.fontSize() === size ? 'var(--accent)' : 'var(--text)'"
+              (click)="settings.setFontSize(size)"
+            >
+              {{ size }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium mb-2">Chat bubble style</p>
+        <div class="flex gap-2">
+          @for (style of bubbleStyles; track style) {
+            <button
+              type="button"
+              class="focus-ring flex-1 capitalize px-3 py-2 rounded-[var(--radius-md)] text-sm border"
+              [style.borderColor]="settings.bubbleStyle() === style ? 'var(--accent)' : 'var(--border)'"
+              [style.color]="settings.bubbleStyle() === style ? 'var(--accent)' : 'var(--text)'"
+              (click)="settings.setBubbleStyle(style)"
+            >
+              {{ style }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium mb-2">Sidebar density</p>
+        <div class="flex gap-2">
+          @for (density of densities; track density) {
+            <button
+              type="button"
+              class="focus-ring flex-1 capitalize px-3 py-2 rounded-[var(--radius-md)] text-sm border"
+              [style.borderColor]="settings.density() === density ? 'var(--accent)' : 'var(--border)'"
+              [style.color]="settings.density() === density ? 'var(--accent)' : 'var(--text)'"
+              (click)="settings.setDensity(density)"
+            >
+              {{ density }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat preferences -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-4">
+      <h2 class="font-semibold flex items-center gap-2"><app-icon [icon]="Icons.messageSquare" [size]="16" /> Chat preferences</h2>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium">Send on Enter</p>
+          <p class="text-xs text-[var(--text-faint)]">Shift+Enter always inserts a new line.</p>
+        </div>
+        <app-toggle [checked]="settings.sendOnEnter()" (toggled)="settings.setSendOnEnter($event)" />
+      </div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium">Show timestamps</p>
+          <p class="text-xs text-[var(--text-faint)]">Display the time under each message.</p>
+        </div>
+        <app-toggle [checked]="settings.showTimestamps()" (toggled)="settings.setShowTimestamps($event)" />
+      </div>
+    </section>
+
+    <!-- Voice settings -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-4">
+      <h2 class="font-semibold flex items-center gap-2"><app-icon [icon]="Icons.mic" [size]="16" /> Voice</h2>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium">Auto-play spoken responses</p>
+          <p class="text-xs text-[var(--text-faint)]">Automatically read new assistant replies aloud.</p>
+        </div>
+        <app-toggle [checked]="settings.autoPlayTts()" (toggled)="settings.setAutoPlayTts($event)" />
+      </div>
+      <p class="text-xs text-[var(--text-faint)]">
+        Voice input/output uses your browser's built-in speech APIs. Support varies — Chrome and Edge have the broadest coverage.
+      </p>
+    </section>
+
+    <!-- Model preferences -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-3">
+      <h2 class="font-semibold flex items-center gap-2"><app-icon [icon]="Icons.cpu" [size]="16" /> Model preferences</h2>
+      <div class="flex flex-col gap-1.5">
+        @for (model of models; track model.id) {
+          <button
+            type="button"
+            class="focus-ring flex items-center justify-between px-3 py-2.5 rounded-[var(--radius-md)] text-sm border"
+            [style.borderColor]="chatStore.selectedModelId() === model.id ? 'var(--accent)' : 'var(--border)'"
+            (click)="chatStore.selectedModelId.set(model.id)"
+          >
+            <span>
+              <span class="font-medium">{{ model.name }}</span>
+              <span class="block text-xs text-[var(--text-faint)]">{{ model.description }}</span>
+            </span>
+            @if (chatStore.selectedModelId() === model.id) {
+              <app-icon [icon]="Icons.check" [size]="15" style="color: var(--accent)" />
+            }
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Privacy & data -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-3">
+      <h2 class="font-semibold flex items-center gap-2"><app-icon [icon]="Icons.shield" [size]="16" /> Privacy &amp; data</h2>
+      <p class="text-xs text-[var(--text-faint)]">
+        Everything here is stored only in this browser's local storage. Nothing is sent anywhere until a backend is connected.
+      </p>
+      <div class="flex gap-2">
+        <button type="button" class="focus-ring flex-1 px-3 py-2 rounded-[var(--radius-md)] text-sm border border-[var(--border)] hover:bg-[var(--surface-hover)]" (click)="exportAllData()">
+          Export my data
+        </button>
+        <button type="button" class="focus-ring flex-1 px-3 py-2 rounded-[var(--radius-md)] text-sm border border-[var(--border)] text-red-400 hover:bg-[var(--surface-hover)]" (click)="confirmingClear.set(true)">
+          Clear all conversations
+        </button>
+      </div>
+    </section>
+
+    <!-- Keyboard shortcuts -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-2">
+      <h2 class="font-semibold flex items-center gap-2 mb-1"><app-icon [icon]="Icons.keyboard" [size]="16" /> Keyboard shortcuts</h2>
+      @for (shortcut of shortcuts; track shortcut.action) {
+        <div class="flex items-center justify-between text-sm py-1">
+          <span class="text-[var(--text-muted)]">{{ shortcut.action }}</span>
+          <kbd class="px-2 py-0.5 rounded bg-[var(--surface-hover)] border border-[var(--border)] text-xs">{{ shortcut.keys }}</kbd>
+        </div>
+      }
+    </section>
+
+    <!-- About -->
+    <section class="surface rounded-[var(--radius-lg)] p-5 flex flex-col gap-1.5">
+      <h2 class="font-semibold flex items-center gap-2"><app-icon [icon]="Icons.info" [size]="16" /> About</h2>
+      <p class="text-sm text-[var(--text-muted)]">Rishubot — a premium AI assistant frontend.</p>
+      <p class="text-xs text-[var(--text-faint)]">Currently running on the built-in mock AI engine. Connect a real backend in <code>core/api</code>.</p>
+    </section>
+  </div>
+</div>
+
+@if (confirmingClear()) {
+  <app-confirm-dialog
+    title="Clear all conversations?"
+    message="This deletes every conversation stored in this browser. This can't be undone."
+    confirmLabel="Clear all"
+    [danger]="true"
+    (confirm)="confirmClearData()"
+    (cancel)="confirmingClear.set(false)"
+  />
+}
