@@ -15,7 +15,7 @@
           <p class="text-xs text-[var(--text-faint)] italic mt-1">Generation stopped.</p>
         }
 
-        @if (message().status === 'complete' || message().status === 'stopped') {
+        @if (message().status === 'complete' || message().status === 'stopped' || message().status === 'error') {
           <div class="flex items-center gap-0.5 mt-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
             <button type="button" class="icon-btn focus-ring p-1.5" (click)="copy()" aria-label="Copy">
               <app-icon [icon]="copied() ? Icons.check : Icons.copy" [size]="14" />

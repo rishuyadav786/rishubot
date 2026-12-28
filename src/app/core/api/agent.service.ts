@@ -32,6 +32,15 @@ export class AgentService {
     const controller = new AbortController();
     let buffer = '';
 
+    const processLine = (line: string) => {
+      if (!line.trim()) return;
+      const parsed = JSON.parse(line) as { blocks?: ResponseBlock[] };
+      if (!Array.isArray(parsed.blocks)) {
+        throw new Error('The chat API returned an invalid stream response.');
+      }
+      handlers.onBlocks(parsed.blocks);
+    };
+
     this.client
       .streamPost(
         '/chat/stream',
@@ -43,16 +52,21 @@ export class AgentService {
           buffer += rawChunk;
           const lines = buffer.split('\n');
           buffer = lines.pop() ?? '';
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            const parsed = JSON.parse(line) as { blocks: ResponseBlock[] };
-            handlers.onBlocks(parsed.blocks);
-          }
+          for (const line of lines) processLine(line);
         },
         controller.signal,
       )
-      .then(() => handlers.onDone())
-      .catch(() => handlers.onDone());
+      .then(() => {
+        if (buffer.trim()) processLine(buffer);
+        handlers.onDone();
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) {
+          handlers.onDone();
+          return;
+        }
+        handlers.onError(error instanceof Error ? error.message : 'The chat request failed.');
+      });
 
     return { stop: () => controller.abort() };
   }

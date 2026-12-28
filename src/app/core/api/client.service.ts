@@ -68,6 +68,12 @@ export class ApiClientService {
     if (!response.ok || !response.body) {
       throw new Error(`Stream request failed: ${response.status}`);
     }
+    if (response.headers.get('Content-Type')?.includes('text/html')) {
+      throw new Error(
+        'The chat API returned an HTML page instead of a stream. Set apiBaseUrl to the deployed backend URL, not the Amplify frontend URL.',
+      );
+    }
+
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     while (true) {
@@ -75,5 +81,7 @@ export class ApiClientService {
       if (done) break;
       onChunk(decoder.decode(value, { stream: true }));
     }
+    const finalChunk = decoder.decode();
+    if (finalChunk) onChunk(finalChunk);
   }
 }

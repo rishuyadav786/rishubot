@@ -120,6 +120,21 @@ export class ChatStore {
           blocks,
           content: plainTextFromBlocks(blocks),
         })),
+        onError: (message) => {
+          const errorBlock: ResponseBlock = {
+            type: 'text',
+            markdown: `**Unable to get a response.** ${message}`,
+          };
+          this.updateMessage(conversationId, assistantMessage.id, (m) => ({
+            ...m,
+            blocks: [errorBlock],
+            content: errorBlock.markdown,
+            status: 'error',
+          }));
+          this.streamingConversationId.set(null);
+          this.activeStreamHandle = null;
+          this.persist(conversationId);
+        },
         onDone: () => {
           this.updateMessage(conversationId, assistantMessage.id, (m) => ({
             ...m,
@@ -201,6 +216,22 @@ export class ChatStore {
           blocks: [...baseBlocks, ...blocks],
           content: plainTextFromBlocks([...baseBlocks, ...blocks]),
         })),
+        onError: (message) => {
+          const errorBlock: ResponseBlock = {
+            type: 'text',
+            markdown: `**Unable to continue the response.** ${message}`,
+          };
+          const blocks = [...baseBlocks, errorBlock];
+          this.updateMessage(conversationId, messageId, (m) => ({
+            ...m,
+            blocks,
+            content: plainTextFromBlocks(blocks),
+            status: 'error',
+          }));
+          this.streamingConversationId.set(null);
+          this.activeStreamHandle = null;
+          this.persist(conversationId);
+        },
         onDone: () => {
           this.updateMessage(conversationId, messageId, (m) => ({
             ...m,

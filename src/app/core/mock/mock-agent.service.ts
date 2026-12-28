@@ -27,6 +27,7 @@ function routePrompt(prompt: string): ResponseBlock[] {
 export interface StreamHandlers {
   onBlocks: (blocks: ResponseBlock[]) => void;
   onDone: () => void;
+  onError: (message: string) => void;
 }
 
 export interface StreamHandle {
