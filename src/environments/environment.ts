@@ -5,5 +5,5 @@
 export const environment = {
   production: true,
   useMockApi: false,
-  apiBaseUrl: 'http://localhost:8000/api',
+  apiBaseUrl: 'http://3.25.165.34:3000/api',
 };
