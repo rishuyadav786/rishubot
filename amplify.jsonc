@@ -1,0 +1,9 @@
+{
+  "name": "rishubot",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist/rishubot/browser"
+  },
+  "spa_fallback": "/index.html"
+}
