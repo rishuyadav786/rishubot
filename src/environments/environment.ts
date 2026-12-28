@@ -4,6 +4,6 @@
  */
 export const environment = {
   production: true,
-  useMockApi: true,
-  apiBaseUrl: '',
+  useMockApi: false,
+  apiBaseUrl: 'https://rishubot.amplify.app/api',
 };
