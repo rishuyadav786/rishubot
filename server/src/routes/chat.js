@@ -10,6 +10,9 @@ function friendlyErrorMessage(err) {
   if (status === 401) {
     return 'The backend is missing a valid Anthropic API key. Set ANTHROPIC_API_KEY in server/.env and restart the server.';
   }
+  if (status === 403 && /bearer token has expired/i.test(err?.message ?? '')) {
+    return 'The Amazon Bedrock API key configured on the backend has expired. Set ANTHROPIC_API_KEY to a valid Bedrock key in the Elastic Beanstalk environment and apply the change. Short-term Bedrock keys expire after 12 hours.';
+  }
   if (status === 429) {
     return 'Rate limited by the Anthropic API — please wait a moment and try again.';
   }
