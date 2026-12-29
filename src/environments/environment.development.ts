@@ -8,6 +8,6 @@
  */
 export const environment = {
   production: false,
-  useMockApi: false,
-  apiBaseUrl: 'http://3.25.165.34:3000/api',
+    useMockApi: false,
+    apiBaseUrl: 'http://rishubot-server-env.eba-4ygsmfcm.ap-southeast-2.elasticbeanstalk.com/api',
 };
